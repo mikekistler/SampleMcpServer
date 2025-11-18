@@ -1,85 +1,85 @@
-# MCP Server
+# MCP Server Visual Studio Template
 
-This README was created using the C# MCP server project template. It demonstrates how you can easily create an MCP server using C# and publish it as a NuGet package.
+This project has been converted into a Visual Studio / dotnet CLI template that supports both stdio and HTTP transports.
 
-See [aka.ms/nuget/mcp/guide](https://aka.ms/nuget/mcp/guide) for the full guide.
+## What was changed
 
-Please note that this template is currently in an early preview stage. If you have feedback, please take a [brief survey](http://aka.ms/dotnet-mcp-template-survey).
+### Template Configuration
+- Added `.template.config/template.json` with transport choice parameter
+- Added `.template.config/dotnetcli.host.json` for CLI integration
+- Added `.template.config/ide.host.json` for Visual Studio integration
 
-## Checklist before publishing to NuGet.org
+### Source Files
+- **Program.cs**: Updated with conditional compilation (`#if (UseStdio)` / `#else`) to support both transports
+- **SampleMcpServer.csproj**: Updated with conditional package references for different transports
+- **Properties/launchSettings.json.stdio**: Launch settings for stdio transport
+- **Properties/launchSettings.json.http**: Launch settings for HTTP transport
 
-- Test the MCP server locally using the steps below.
-- Update the package metadata in the .csproj file, in particular the `<PackageId>`.
-- Update `.mcp/server.json` to declare your MCP server's inputs.
-  - See [configuring inputs](https://aka.ms/nuget/mcp/guide/configuring-inputs) for more details.
-- Pack the project using `dotnet pack`.
+### Template Parameters
+- **Transport**: Choice parameter (stdio/http) that determines the transport type
+- **Framework**: Choice parameter (net8.0/net9.0) for target framework selection
 
-The `bin/Release` directory will contain the package file (.nupkg), which can be [published to NuGet.org](https://learn.microsoft.com/nuget/nuget-org/publish-a-package).
+## Installing the Template
 
-## Developing locally
+From the template directory:
 
-To test this MCP server from source code (locally) without using a built MCP server package, you can configure your IDE to run the project directly using `dotnet run`.
-
-```json
-{
-  "servers": {
-    "SampleMcpServer": {
-      "type": "stdio",
-      "command": "dotnet",
-      "args": [
-        "run",
-        "--project",
-        "<PATH TO PROJECT DIRECTORY>"
-      ]
-    }
-  }
-}
+```bash
+dotnet new install .
 ```
 
-## Testing the MCP Server
+## Using the Template
 
-Once configured, you can ask Copilot Chat for a random number, for example, `Give me 3 random numbers`. It should prompt you to use the `get_random_number` tool on the `SampleMcpServer` MCP server and show you the results.
-
-## Publishing to NuGet.org
-
-1. Run `dotnet pack -c Release` to create the NuGet package
-2. Publish to NuGet.org with `dotnet nuget push bin/Release/*.nupkg --api-key <your-api-key> --source https://api.nuget.org/v3/index.json`
-
-## Using the MCP Server from NuGet.org
-
-Once the MCP server package is published to NuGet.org, you can configure it in your preferred IDE. Both VS Code and Visual Studio use the `dnx` command to download and install the MCP server package from NuGet.org.
-
-- **VS Code**: Create a `<WORKSPACE DIRECTORY>/.vscode/mcp.json` file
-- **Visual Studio**: Create a `<SOLUTION DIRECTORY>\.mcp.json` file
-
-For both VS Code and Visual Studio, the configuration file uses the following server definition:
-
-```json
-{
-  "servers": {
-    "SampleMcpServer": {
-      "type": "stdio",
-      "command": "dnx",
-      "args": [
-        "<your package ID here>",
-        "--version",
-        "<your package version here>",
-        "--yes"
-      ]
-    }
-  }
-}
+### Create a stdio MCP Server (default)
+```bash
+dotnet new mcpserver -n MyMcpServer --transport stdio
 ```
 
-## More information
+### Create an HTTP MCP Server
+```bash
+dotnet new mcpserver -n MyMcpServer --transport http
+```
 
-.NET MCP servers use the [ModelContextProtocol](https://www.nuget.org/packages/ModelContextProtocol) C# SDK. For more information about MCP:
+### Visual Studio
+1. File > New > Project
+2. Search for "MCP Server"
+3. Select the transport type in the project creation wizard
 
-- [Official Documentation](https://modelcontextprotocol.io/)
-- [Protocol Specification](https://spec.modelcontextprotocol.io/)
-- [GitHub Organization](https://github.com/modelcontextprotocol)
+## Template Features
 
-Refer to the VS Code or Visual Studio documentation for more information on configuring and using MCP servers:
+- ? Choice between stdio and HTTP transports
+- ? Conditional compilation for transport-specific code
+- ? Conditional package references (ModelContextProtocol vs ModelContextProtocol.AspNetCore)
+- ? Transport-specific launch settings
+- ? Sample RandomNumberTools included
+- ? Ready for NuGet packaging
+- ? Compatible with .NET 8 and .NET 9
 
-- [Use MCP servers in VS Code (Preview)](https://code.visualstudio.com/docs/copilot/chat/mcp-servers)
-- [Use MCP servers in Visual Studio (Preview)](https://learn.microsoft.com/visualstudio/ide/mcp-servers)
+## Testing the Template
+
+Both stdio and HTTP versions have been tested and build successfully:
+
+```bash
+# Test stdio
+dotnet new mcpserver -n TestStdio -o test-stdio --transport stdio
+cd test-stdio
+dotnet build
+
+# Test HTTP
+dotnet new mcpserver -n TestHttp -o test-http --transport http
+cd test-http
+dotnet build
+```
+
+## Uninstalling the Template
+
+```bash
+dotnet new uninstall <path-to-template>
+```
+
+## Next Steps
+
+To package this as a NuGet template package:
+
+1. Create a .nuspec file or use dotnet pack
+2. Publish to NuGet.org or a private feed
+3. Users can install with: `dotnet new install PackageName`

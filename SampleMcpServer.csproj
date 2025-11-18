@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -15,18 +15,34 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageId>SampleMcpServer</PackageId>
     <PackageVersion>0.1.0-beta</PackageVersion>
+    <!--#if (UseStdio)-->
     <PackageTags>AI; MCP; server; stdio</PackageTags>
+    <!--#endif-->
+    <!--#if (UseHttp)-->
+    <PackageTags>AI; MCP; server; http</PackageTags>
+    <!--#endif-->
     <Description>An MCP server using the MCP C# SDK.</Description>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include=".template.config\dotnetcli.host.json" />
+    <Content Include=".template.config\ide.host.json" />
+  </ItemGroup>
 
   <!-- Include additional files for browsing the MCP server. -->
   <ItemGroup>
     <None Include=".mcp/server.json" Pack="true" PackagePath="/.mcp/" />
-    <None Include="README.md" Pack="true" PackagePath="/" />
+    <None Include=".template.config\README.md" />
   </ItemGroup>
 
   <ItemGroup>
+    <!--#if (UseStdio)-->
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
+    <PackageReference Include="ModelContextProtocol" Version="0.3.0-preview.4" />
+    <!--#endif-->
+    <!--#if (UseHttp)-->
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="0.3.0-preview.4" />
+    <!--#endif-->
   </ItemGroup>
 
 </Project>
